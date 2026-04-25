@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .header {
+            background: #1e293b;
+            padding: 1.8rem 2rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .header h1::before {
+            content: "📋";
+            font-size: 1.8rem;
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 0.4rem;
+        }
+
+        .form-tambah {
+            padding: 1.5rem 2rem;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .form-tambah input {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-tambah input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .btn-tambah {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 0 1.8rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-tambah:hover {
+            background: #2563eb;
+            transform: scale(0.96);
+        }
+
+        .daftar-tugas {
+            padding: 1rem 2rem 2rem 2rem;
+        }
+
+        .pesan-kosong {
+            text-align: center;
+            color: #94a3b8;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .item-tugas {
+            background: #f8fafc;
+            border-radius: 1.2rem;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: 0.1s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .item-tugas:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .teks-tugas {
+            flex: 1;
+            font-size: 1rem;
+            cursor: pointer;
+            word-break: break-word;
+            padding: 0.2rem 0;
+            transition: 0.1s;
+        }
+
+        .teks-tugas.editable {
+            background: #ffffff;
+            border: 2px solid #3b82f6;
+            border-radius: 1rem;
+            padding: 0.4rem 0.8rem;
+            outline: none;
+            cursor: text;
+        }
+
+        .status {
+            font-size: 1.3rem;
+            cursor: pointer;
+            user-select: none;
+            width: 32px;
+            text-align: center;
+        }
+
+        .btn-hapus {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #ef4444;
+            border-radius: 2rem;
+            width: 32px;
+            height: 32px;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-hapus:hover {
+            background: #fee2e2;
+            transform: scale(1.05);
+        }
+
+        .footer-stats {
+            background: #f1f5f9;
+            padding: 0.8rem 2rem;
+            font-size: 0.8rem;
+            color: #475569;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        button {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1> My To-Do List</h1>
+        <div class="sub">✅ Tulis tugas baru kamu disini</div>
+    </div>
+
+    <div class="form-tambah">
+        <input type="text" id="inputTugas" placeholder="Tulis tugas baru...  ✏️" autocomplete="off">
+        <button class="btn-tambah" id="tombolTambah">Tambah</button>
+    </div>
+
+    <div class="daftar-tugas" id="daftarTugasContainer">
+        <!-- nanti diisi javascript -->
+        <div class="pesan-kosong">✨ Belum ada tugas. Yuk tambah tugas pertama!</div>
+    </div>
+
+    <div class="footer-stats" id="footerStats">
+        💾 Semua perubahan otomatis tersimpan
+    </div>
+</div>
+
+<script>
+    // ---------- VARIABEL GLOBAL ----------
+    let todos = [];     // setiap item: { id, text, completed }
+
+    // DOM elements
+    const container = document.getElementById('daftarTugasContainer');
+    const inputTugas = document.getElementById('inputTugas');
+    const tombolTambah = document.getElementById('tombolTambah');
+    const footerStats = document.getElementById('footerStats');
+
+    // ---------- FUNGSI SIMPAN & LOAD LOCALSTORAGE ----------
+    function simpanKeLocalStorage() {
+        localStorage.setItem('todoAppData', JSON.stringify(todos));
+        updateFooterStatus();
+    }
+
+    function loadDariLocalStorage() {
+        const data = localStorage.getItem('todoAppData');
+        if (data) {
+            todos = JSON.parse(data);
+        } else {
+            // data awal biar gak kosong banget (opsional: contoh tugas)
+            todos = [
+                { id: Date.now() + 1, text: '⭐ Klik teks ini untuk EDIT', completed: false },
+                { id: Date.now() + 2, text: '✅ Klik lingkaran untuk selesai', completed: true },
+                { id: Date.now() + 3, text: '🗑️ Tekan tombol hapus (tempat sampah)', completed: false }
+            ];
+            simpanKeLocalStorage(); // langsung simpan contoh awal
+        }
+    }
+
+    // update footer (jumlah tugas)
+    function updateFooterStatus() {
+        const total = todos.length;
+        const selesai = todos.filter(t => t.completed).length;
+        footerStats.innerHTML = `📋 ${total} tugas • ✅ Selesai: ${selesai} `;
+    }
+
+    // ---------- RENDER ULANG SEMUA TUGAS KE HTML ----------
+    function renderTugas() {
+        if (!container) return;
+
+        if (todos.length === 0) {
+            container.innerHTML = `<div class="pesan-kosong">🎉 Semua tugas selesai! Tambah tugas baru yuk ✨</div>`;
+            updateFooterStatus();
+            return;
+        }
+
+        let html = '';
+        for (let i = 0; i < todos.length; i++) {
+            const tugas = todos[i];
+            const statusIcon = tugas.completed ? '✅' : '◻️';
+            const textStyle = tugas.completed ? 'text-decoration: line-through; opacity: 0.7;' : '';
+
+            // setiap tugas dibungkus div dengan data-id
+            html += `
+                <div class="item-tugas" data-id="${tugas.id}">
+                    <div class="status" data-action="toggle" data-id="${tugas.id}">${statusIcon}</div>
+                    <div class="teks-tugas" data-action="edit" data-id="${tugas.id}" style="${textStyle}">${escapeHtml(tugas.text)}</div>
+                    <button class="btn-hapus" data-action="delete" data-id="${tugas.id}">🗑️</button>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        updateFooterStatus();
+    }
+
+    // fungsi sederhana untuk menghindari XSS saat nampilin teks
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // ---------- FUNGSI CRUD ----------
+    function tambahTugas(teksBaru) {
+        teksBaru = teksBaru.trim();
+        if (teksBaru === '') {
+            alert('Tugas tidak boleh kosong!');
+            return false;
+        }
+        const newTodo = {
+            id: Date.now(),
+            text: teksBaru,
+            completed: false
+        };
+        todos.push(newTodo);
+        simpanKeLocalStorage();
+        renderTugas();
+        return true;
+    }
+
+    function toggleStatus(id) {
+        const todo = todos.find(t => t.id == id);
+        if (todo) {
+            todo.completed = !todo.completed;
+            simpanKeLocalStorage();
+            renderTugas();
+        }
+    }
+
+    function hapusTugas(id) {
+        todos = todos.filter(t => t.id != id);
+        simpanKeLocalStorage();
+        renderTugas();
+    }
+
+    // fungsi update / edit teks tugas
+    function editTugas(id, teksBaru) {
+        teksBaru = teksBaru.trim();
+        if (teksBaru === '') {
+            alert('Teks tugas tidak boleh kosong!');
+            return false;
+        }
+        const todo = todos.find(t => t.id == id);
+        if (todo) {
+            todo.text = teksBaru;
+            simpanKeLocalStorage();
+            renderTugas();
+        }
+        return true;
+    }
+
+    // ---------- HANDLER EDIT INLINE (klik teks jadi input field) ----------
+    // Pendekatan: event delegation di container
+    let activeEditElement = null; // untuk mengakhiri edit jika sedang aktif
+
+    function startEdit(element, tugasId, currentText) {
+        // jika sebelumnya ada edit mode, selesaikan dulu
+        if (activeEditElement) {
+            finishEdit(activeEditElement);
+        }
+
+        // ubah div teks menjadi input atau contenteditable? saya pakai contenteditable biar lebih smooth
+        // Tapi lebih stabil pakai input text. Saya gunakan input sementara agar lebih mudah.
+        const parentDiv = element.closest('.item-tugas');
+        const teksDiv = element;
+        const oldText = currentText;
+
+        // buat input
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = oldText;
+        input.className = 'teks-tugas editable';
+        input.style.flex = '1';
+
+        // ganti div dengan input
+        teksDiv.replaceWith(input);
+        input.focus();
+        input.select();
+
+        // fungsi selesai edit
+        function handleFinish() {
+            const newVal = input.value.trim();
+            if (newVal === '') {
+                alert('Teks tugas tidak boleh kosong');
+                // kembalikan ke teks lama
+                const newDiv = document.createElement('div');
+                newDiv.className = 'teks-tugas';
+                newDiv.setAttribute('data-action', 'edit');
+                newDiv.setAttribute('data-id', tugasId);
+                newDiv.style.cssText = todoCompletedStyle(tugasId);
+                newDiv.innerText = oldText;
+                input.replaceWith(newDiv);
+                activeEditElement = null;
+                // jangan simpan karena batal
+            } else {
+                // simpan perubahan
+                editTugas(tugasId, newVal);
+                // setelah render, activeEditElement direset karena render membuat DOM baru
+                activeEditElement = null;
+            }
+        }
+
+        function handleBlur() {
+            handleFinish();
+        }
+
+        function handleKeydown(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleFinish();
+            } else if (e.key === 'Escape') {
+                // batal edit, kembalikan teks lama tanpa perubahan
+                const newDiv = document.createElement('div');
+                newDiv.className = 'teks-tugas';
+                newDiv.setAttribute('data-action', 'edit');
+                newDiv.setAttribute('data-id', tugasId);
+                newDiv.style.cssText = todoCompletedStyle(tugasId);
+                newDiv.innerText = oldText;
+                input.replaceWith(newDiv);
+                activeEditElement = null;
+            }
+        }
+
+        input.addEventListener('blur', handleBlur);
+        input.addEventListener('keydown', handleKeydown);
+        activeEditElement = input;
+    }
+
+    function todoCompletedStyle(id) {
+        const todo = todos.find(t => t.id == id);
+        if (todo && todo.completed) return 'text-decoration: line-through; opacity: 0.7;';
+        return '';
+    }
+
+    function finishEdit(editInput) {
+        if (editInput && editInput.parentNode) {
+            // trigger blur secara manual
+            const blurEvent = new Event('blur');
+            editInput.dispatchEvent(blurEvent);
+        }
+    }
+
+    // ---------- EVENT DELEGATION (klik tombol, toggle, hapus, dan edit) ----------
+    container.addEventListener('click', (e) => {
+        const target = e.target;
+        // tombol hapus
+        if (target.closest('.btn-hapus')) {
+            const btn = target.closest('.btn-hapus');
+            const id = parseInt(btn.getAttribute('data-id'));
+            if (confirm('Hapus tugas ini?')) {
+                hapusTugas(id);
+            }
+            return;
+        }
+        // status toggle (lingkaran)
+        if (target.closest('.status')) {
+            const statusDiv = target.closest('.status');
+            const id = parseInt(statusDiv.getAttribute('data-id'));
+            toggleStatus(id);
+            return;
+        }
+        // edit: klik pada teks-tugas
+        if (target.closest('.teks-tugas') && !target.closest('.editable')) {
+            const teksDiv = target.closest('.teks-tugas');
+            const id = parseInt(teksDiv.getAttribute('data-id'));
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                startEdit(teksDiv, id, todo.text);
+            }
+            return;
+        }
+    });
+
+    // Tombol tambah dengan keyboard (enter di input)
+    function handleTambah() {
+        const teks = inputTugas.value;
+        if (tambahTugas(teks)) {
+            inputTugas.value = '';
+            inputTugas.focus();
+        }
+    }
+
+    tombolTambah.addEventListener('click', handleTambah);
+    inputTugas.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleTambah();
+        }
+    });
+
+    // ---------- INITIAL LOAD ----------
+    loadDariLocalStorage();
+    renderTugas();
+</script>
+</body>
+</html>
